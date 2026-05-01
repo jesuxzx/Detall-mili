@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi Princesita de Ojitos Lindos 💗</title>
+    <style>*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: 'Georgia', serif;
+    color: #4a148c;
+    text-align: center;
+    margin: 0;
+    padding: 20px 10px 40px;
+    line-height: 1.6;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    background-color: #1a0030;
+}
+
+/* Sunrise gradient animation — triggered when typing starts */
+@keyframes sunriseGradient {
+    0%   { background-color: #1a0030; }
+    20%  { background-color: #4a0852; }
+    40%  { background-color: #7b1060; }
+    60%  { background-color: #c2185b; }
+    80%  { background-color: #e8729a; }
+    100% { background-color: #fce4ec; }
+}
+
+body.typing-active {
+    animation: sunriseGradient 35s ease-in-out forwards;
+}
+
+/* ── LOADING SCREEN ── */
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+#loading-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14%      { transform: scale(1.35); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.2); }
+    56%      { transform: scale(1); }
+}
+
+.heart-loader {
+    font-size: 80px;
+    display: block;
+    animation: heartbeat 1.2s ease infinite;
+    filter: drop-shadow(0 0 15px rgba(216, 27, 96, 0.6));
+}
+
+.loading-text {
+    font-family: 'Brush Script MT', cursive;
+    font-size: 1.4em;
+    color: #d81b60;
+    margin-top: 20px;
+    opacity: 0.8;
+}
+
+/* ── ENVELOPE OVERLAY ── */
+#envelope-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #fff0f6 0%, #fce4ec 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    cursor: pointer;
+    transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+#envelope-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#envelope {
+    width: 280px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 12px 30px rgba(216, 27, 96, 0.3));
+}
+
+#envelope:hover {
+    transform: scale(1.04) translateY(-4px);
+}
+
+.envelope-body {
+    width: 280px;
+    height: 180px;
+    background: white;
+    border-radius: 4px 4px 10px 10px;
+    border: 2px solid #f48fb1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+/* Bottom-left triangle */
+.envelope-body::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-bottom: 90px solid #fce4ec;
+    border-right: 140px solid transparent;
+}
+
+/* Bottom-right triangle */
+.envelope-body::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 0; height: 0;
+    border-bottom: 90px solid #fce4ec;
+    border-left: 140px solid transparent;
+}
+
+/* Top flap using CSS border trick */
+.envelope-flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 140px solid transparent;
+    border-right: 140px solid transparent;
+    border-top: 110px solid #f48fb1;
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 3;
+}
+
+#envelope.open .envelope-flap {
+    transform: perspective(400px) rotateX(-180deg);
+}
+
+.envelope-icon {
+    font-size: 2.8em;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.4s ease 0.4s;
+}
+
+#envelope.open .envelope-icon {
+    transform: translateY(-18px);
+}
+
+.envelope-hint {
+    font-family: 'Brush Script MT', cursive;
+    font-size: 1.2em;
+    color: #d81b60;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+}
+
+/* ── PARTICLES CANVAS ── */
+#particles-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8000;
+}
+
+/* ── PARALLAX PETALS ── */
+.petal {
+    position: fixed;
+    font-size: clamp(2em, 5vw, 3.5em);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 50;
+    transition: transform 0.12s ease-out;
+    will-change: transform;
+}
+
+#petal-tl { top: 15px;    left: 15px;  }
+#petal-tr { top: 15px;    right: 15px; }
+#petal-bl { bottom: 15px; left: 15px;  }
+#petal-br { bottom: 15px; right: 15px; }
+
+/* ── MAIN CONTAINER ── */
+#main-content {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease, visibility 1s;
+    width: 100%;
+    max-width: 850px;
+    background-color: rgba(255, 255, 255, 0.93);
+    padding: clamp(15px, 5vw, 40px);
+    border-radius: 25px;
+    box-shadow: 0 10px 40px rgba(216, 27, 96, 0.2), 0 0 60px rgba(216, 27, 96, 0.05);
+    border: 1px solid #f8bbd0;
+    margin: auto;
+}
+
+#main-content.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ── HEADER ── */
+header h1 {
+    font-family: 'Brush Script MT', cursive;
+    font-size: clamp(2em, 8vw, 4em);
+    color: #d81b60;
+    margin-bottom: 20px;
+}
+
+/* ── POLAROID WRAPPER ── */
+.polaroid-wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin: 10px 0 20px;
+}
+
+.polaroid-frame {
+    background: #ffffff;
+    padding: 12px 12px 45px 12px;
+    box-shadow: 3px 3px 12px rgba(0,0,0,0.2), 6px 6px 22px rgba(0,0,0,0.1);
+    transform: rotate(-3deg);
+    display: inline-block;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.polaroid-frame:hover {
+    transform: rotate(-1deg) scale(1.03);
+    box-shadow: 6px 8px 22px rgba(0,0,0,0.25);
+}
+
+.polaroid-frame img {
+    width: 220px;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.polaroid-caption {
+    font-family: 'Brush Script MT', cursive;
+    font-size: 1.3em;
+    text-align: center;
+    margin-top: 8px;
+    color: #555;
+}
+
+.handwritten-note {
+    font-family: 'Brush Script MT', cursive;
+    font-size: 1.25em;
+    color: #c2185b;
+    line-height: 1.9;
+    background: #fffde7;
+    border: 1px solid #ffe082;
+    padding: 16px 20px;
+    box-shadow: 2px 3px 8px rgba(0,0,0,0.12);
+    transform: rotate(2deg);
+    max-width: 170px;
+    align-self: center;
+    position: relative;
+}
+
+.handwritten-note::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #ffe082, #ffb300, #ffe082);
+}
+
+/* ── VIDEO PLAYER ── */
+.video-player {
+    width: 100%;
+    max-width: 700px;
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #000;
+    margin: 20px auto;
+}
+
+.video-player iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* ── POEM CONTAINER ── */
+.poem-container {
+    width: 100%;
+    max-width: 700px;
+    margin: 25px auto;
+    padding: clamp(15px, 4vw, 25px);
+    background-color: #fff9fb;
+    border-left: 5px solid #d81b60;
+    border-radius: 0 15px 15px 0;
+    font-size: clamp(1rem, 4vw, 1.3rem);
+    font-style: italic;
+    text-align: left;
+}
+
+#poem-text {
+    color: #6a1b9a;
+    margin: 0;
+}
+
+/* ── SPECIAL COLORED WORDS ── */
+.highlight-word {
+    color: #d81b60;
+    font-weight: bold;
+    font-style: normal;
+    text-shadow: 0 0 10px rgba(216, 27, 96, 0.45);
+}
+
+/* ── RESPONSIVE ── */
+@media (min-width: 1024px) {
+    body { padding: 40px; }
+    #main-content { padding: 50px; }
+}
+
+@media (max-width: 600px) {
+    .polaroid-wrapper { flex-direction: column; align-items: center; }
+    .handwritten-note { transform: rotate(1deg); max-width: 250px; }
+    header h1 { margin-bottom: 15px; }
+    #main-content { border-radius: 15px; }
+}
+</style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="heart-loader">❤</div>
+        <p class="loading-text">Cargando algo especial para ti...</p>
+    </div>
+
+    <div id="envelope-overlay">
+        <div id="envelope">
+            <div class="envelope-flap"></div>
+            <div class="envelope-body">
+                <div class="envelope-icon">💌</div>
+                <p class="envelope-hint">Toca para abrir</p>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="petal" id="petal-tl">🌸</div>
+    <div class="petal" id="petal-tr">🌸</div>
+    <div class="petal" id="petal-bl">🌸</div>
+    <div class="petal" id="petal-br">🌸</div>
+
+    <div id="main-content">
+        <header>
+            </h1>Ojitos Lindos 💗</h1>
+        </header>
+
+        <div class="polaroid-wrapper">
+            <div class="polaroid-frame">
+                <img src="https://github.com/jesuxzx/Yami/raw/ed92052ad848dbf3157bfb2d74a1a2a85ef6d999/IMG-20260418-WA0030.jpg" alt="Una hermosa imagen">
+                <div class="polaroid-caption">Mugrosa 💗</div>
+            </div>
+            <div class="handwritten-note">
+                Para ti,<br>Nuv<br>Mugrosa<br>✨
+            </div>
+        </div>
+
+        <div class="video-player">
+            <div id="youtube-player"></div>
+        </div>
+
+        <div class="poem-container">
+            <p id="poem-text"></p>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>// ── YOUTUBE PLAYER ──
+var player;
+var hasStartedTyping = false;
+var checkTimeInterval;
+const TRIGGER_TIME = 20;
+const videoId = 'q07Gd6Q-7dY';
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('youtube-player', {
+        height: '360',
+        width: '640',
+        videoId: videoId,
+        playerVars: {
+            'autoplay': 0,
+            'controls': 1,
+            'modestbranding': 1,
+            'rel': 0,
+            'showinfo': 0
+        },
+        events: {
+            'onReady': onPlayerReady,
+            'onStateChange': onPlayerStateChange
+        }
+    });
+}
+
+function onPlayerReady() {
+    hideLoadingScreen();
+}
+
+function onPlayerStateChange(event) {
+    if (event.data === YT.PlayerState.PLAYING) {
+        if (!checkTimeInterval) {
+            checkTimeInterval = setInterval(checkVideoTime, 500);
+        }
+    } else {
+        clearInterval(checkTimeInterval);
+        checkTimeInterval = null;
+    }
+}
+
+function checkVideoTime() {
+    if (player && player.getCurrentTime) {
+        const currentTime = player.getCurrentTime();
+        if (currentTime >= TRIGGER_TIME && !hasStartedTyping) {
+            hasStartedTyping = true;
+            clearInterval(checkTimeInterval);
+            checkTimeInterval = null;
+            document.body.classList.add('typing-active');
+            typePoem();
+        }
+    }
+}
+
+// ── LOADING SCREEN ──
+function hideLoadingScreen() {
+    document.getElementById('loading-screen').classList.add('hidden');
+}
+
+// Fallback: hide after 5s if the YT API never loads
+setTimeout(function () {
+    var ls = document.getElementById('loading-screen');
+    if (!ls.classList.contains('hidden')) hideLoadingScreen();
+}, 5000);
+
+// ── ENVELOPE ──
+document.getElementById('envelope-overlay').addEventListener('click', function () {
+    var env = document.getElementById('envelope');
+    if (env.classList.contains('open')) return;
+    env.classList.add('open');
+    setTimeout(function () {
+        document.getElementById('envelope-overlay').classList.add('hidden');
+        document.getElementById('main-content').classList.add('visible');
+    }, 900);
+});
+
+// ── GOLDEN CURSOR PARTICLES ──
+var canvas = document.getElementById('particles-canvas');
+var ctx = canvas.getContext('2d');
+var particles = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+document.addEventListener('mousemove', function (e) {
+    for (var i = 0; i < 3; i++) {
+        particles.push({
+            x: e.clientX + (Math.random() - 0.5) * 12,
+            y: e.clientY + (Math.random() - 0.5) * 12,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: -(Math.random() * 2 + 0.5),
+            life: 1,
+            size: Math.random() * 2.5 + 0.8,
+            hue: 40 + Math.random() * 20
+        });
+    }
+});
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.life -= 0.025;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = p.life * 0.85;
+        ctx.fillStyle = 'hsl(' + p.hue + ', 100%, 55%)';
+        ctx.shadowBlur = 7;
+        ctx.shadowColor = 'hsl(' + p.hue + ', 100%, 70%)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ── PARALLAX PETALS ──
+var petals = [
+    document.getElementById('petal-tl'),
+    document.getElementById('petal-tr'),
+    document.getElementById('petal-bl'),
+    document.getElementById('petal-br')
+];
+
+document.addEventListener('mousemove', function (e) {
+    var xR = (e.clientX / window.innerWidth - 0.5);
+    var yR = (e.clientY / window.innerHeight - 0.5);
+    var moves = [
+        { x:  xR * 20, y:  yR * 20, r:  xR * 14 },
+        { x: -xR * 20, y:  yR * 20, r: -xR * 14 },
+        { x:  xR * 20, y: -yR * 20, r:  xR * 10 },
+        { x: -xR * 20, y: -yR * 20, r: -xR * 10 }
+    ];
+    petals.forEach(function (p, i) {
+        p.style.transform = 'translate(' + moves[i].x + 'px, ' + moves[i].y + 'px) rotate(' + moves[i].r + 'deg)';
+    });
+});
+
+// ── HUMAN-LIKE POEM TYPING ──
+var poemEl = document.getElementById('poem-text');
+
+var poemRaw = 'En tus lindos y hermosos ojitos encuentro la calma y la verdad que mi alma necesita. Son dos luceros que iluminan mi mundo entero y le dan color a mi vida.\n\nCada vez que me miras siento un universo infinito de ternura y dulzura. No hay poema ni canción que pueda describir la magia que irradian.\n\nSon el espejo de tu corazón un reflejo de tu alma pura y bondadosa. Gracias por dejarme ver a través de ellos mi amada princesita de ojitos lindos. Son lo más hermoso que he visto jamás.';
+
+function buildPoemHTML(raw) {
+    var html = raw
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    html = html.replace(/princesita/g, '<span class="highlight-word">princesita</span>');
+    html = html.replace(/ojitos lindos/g, '<span class="highlight-word">ojitos lindos</span>');
+    return html;
+}
+
+var targetHTML = buildPoemHTML(poemRaw);
+var pos = 0;
+var displayedHTML = '';
+
+function getDelay(char) {
+    if (char === '.') return 400 + Math.random() * 200;
+    if (char === ',') return 200 + Math.random() * 100;
+    if (char === '!') return 350 + Math.random() * 150;
+    if (char === '?') return 350 + Math.random() * 150;
+    if (char === ' ') return 30 + Math.random() * 35;
+    if (char === '\n') return 80;
+    // Occasional hesitation (~4% chance)
+    if (Math.random() < 0.04) return 180 + Math.random() * 140;
+    return 55 + Math.random() * 65;
+}
+
+function typePoem() {
+    if (pos >= targetHTML.length) return;
+
+    // Skip over HTML tags instantly (insert the whole tag at once)
+    if (targetHTML[pos] === '<') {
+        var end = targetHTML.indexOf('>', pos);
+        displayedHTML += targetHTML.substring(pos, end + 1);
+        pos = end + 1;
+        poemEl.innerHTML = displayedHTML;
+        setTimeout(typePoem, 0);
+        return;
+    }
+
+    var char = targetHTML[pos];
+    displayedHTML += (char === '\n') ? '<br>' : char;
+    pos++;
+    poemEl.innerHTML = displayedHTML;
+    setTimeout(typePoem, getDelay(char));
+}
+</script>
+</body>
+</html>
